@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Support Ticket Analyzer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Header -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-brain-circuit"></i>
+                </div>
+                <div class="brand-text">
+                    <h2>AI Ticket Analyzer</h2>
+                    <span>Support Intelligence</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-item active" id="nav-dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" id="nav-new-ticket">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>New Ticket</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="ai-status-badge">
+                    <span class="pulse-dot"></span>
+                    <span id="ai-mode-text">AI Heuristic Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="topbar">
+                <div class="page-title">
+                    <h1 id="view-heading">Support Operations Center</h1>
+                    <p id="view-subheading">Manage and automatically analyze customer support tickets in real time</p>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-primary" id="btn-open-create">
+                        <i class="fa-solid fa-plus"></i> Create Ticket
+                    </button>
+                </div>
+            </header>
+
+            <!-- Metrics Overview Section -->
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-icon total"><i class="fa-solid fa-ticket"></i></div>
+                    <div class="metric-info">
+                        <span class="metric-label">Total Tickets</span>
+                        <h3 class="metric-value" id="stat-total">0</h3>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon open"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <div class="metric-info">
+                        <span class="metric-label">Open Tickets</span>
+                        <h3 class="metric-value" id="stat-open">0</h3>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon progress"><i class="fa-solid fa-spinner"></i></div>
+                    <div class="metric-info">
+                        <span class="metric-label">In Progress</span>
+                        <h3 class="metric-value" id="stat-in-progress">0</h3>
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon analyzed"><i class="fa-solid fa-sparkles"></i></div>
+                    <div class="metric-info">
+                        <span class="metric-label">AI Analyzed</span>
+                        <h3 class="metric-value" id="stat-analyzed">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filter & Search Toolbar -->
+            <section class="toolbar-card">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="filter-search" placeholder="Search by title or description...">
+                </div>
+
+                <div class="filters-group">
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-filter"></i>
+                        <select id="filter-status">
+                            <option value="">All Statuses</option>
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-layer-group"></i>
+                        <select id="filter-category">
+                            <option value="">All Categories</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Billing">Billing</option>
+                            <option value="Feature Request">Feature Request</option>
+                            <option value="General">General</option>
+                        </select>
+                    </div>
+
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <select id="filter-priority">
+                            <option value="">All Priorities</option>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary" id="btn-reset-filters" title="Reset Filters">
+                        <i class="fa-solid fa-arrow-rotate-left"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Tickets List Section -->
+            <section class="tickets-container">
+                <div id="tickets-loading" class="loading-state hidden">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    <p>Loading support tickets...</p>
+                </div>
+
+                <div id="tickets-empty" class="empty-state hidden">
+                    <div class="empty-icon"><i class="fa-solid fa-inbox"></i></div>
+                    <h3>No tickets found</h3>
+                    <p>Create a new ticket or clear your current filters to view data.</p>
+                </div>
+
+                <div id="tickets-grid" class="tickets-grid">
+                    <!-- Ticket Cards populated dynamically by JS -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Create / Edit Ticket Modal -->
+    <div class="modal-backdrop hidden" id="modal-ticket-form">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="form-modal-title"><i class="fa-solid fa-plus-circle"></i> Create Support Ticket</h3>
+                <button class="btn-icon close-modal" data-modal="modal-ticket-form"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="ticket-form">
+                <input type="hidden" id="form-ticket-id" value="">
+                
+                <div class="form-group">
+                    <label for="form-title">Ticket Title <span class="required">*</span></label>
+                    <input type="text" id="form-title" required placeholder="e.g. Database connection pool exhaustion during peak hours">
+                </div>
+
+                <div class="form-group">
+                    <label for="form-description">Detailed Description <span class="required">*</span></label>
+                    <textarea id="form-description" rows="4" required placeholder="Provide clear details regarding the issue, error codes, or customer inquiry..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="form-status">Status</label>
+                        <select id="form-status">
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-category">Category (Manual Override)</label>
+                        <select id="form-category">
+                            <option value="General">General</option>
+                            <option value="Technical">Technical</option>
+                            <option value="Billing">Billing</option>
+                            <option value="Feature Request">Feature Request</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-priority">Priority (Manual Override)</label>
+                        <select id="form-priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-checkbox" id="auto-analyze-container">
+                    <label>
+                        <input type="checkbox" id="form-auto-analyze" checked>
+                        <span><i class="fa-solid fa-wand-magic-sparkles"></i> Automatically run AI Analysis on save (suggests priority, category, summary & response)</span>
+                    </label>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary close-modal" data-modal="modal-ticket-form">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-ticket">Save Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ticket Details & AI Analysis Modal -->
+    <div class="modal-backdrop hidden" id="modal-ticket-detail">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-header">
+                <div class="detail-header-badges">
+                    <span class="badge" id="detail-badge-status">Open</span>
+                    <span class="badge" id="detail-badge-priority">Medium</span>
+                    <span class="badge" id="detail-badge-category">Technical</span>
+                </div>
+                <button class="btn-icon close-modal" data-modal="modal-ticket-detail"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="detail-section">
+                    <span class="detail-id" id="detail-id">#TICK-00</span>
+                    <h2 id="detail-title" class="detail-title">Ticket Title</h2>
+                    <span class="detail-date" id="detail-date"><i class="fa-regular fa-clock"></i> Created at</span>
+                </div>
+
+                <div class="detail-section">
+                    <h4 class="section-heading"><i class="fa-solid fa-align-left"></i> Description</h4>
+                    <div class="description-box" id="detail-description">Description text...</div>
+                </div>
+
+                <hr class="divider">
+
+                <!-- AI Analysis Card -->
+                <div class="ai-analysis-card">
+                    <div class="ai-card-header">
+                        <div class="ai-title">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <h3>AI Intelligence Analysis</h3>
+                        </div>
+                        <button class="btn btn-sm btn-accent" id="btn-reanalyze">
+                            <i class="fa-solid fa-rotate"></i> Re-Analyze with AI
+                        </button>
+                    </div>
+
+                    <div id="ai-content-wrapper">
+                        <div class="ai-grid">
+                            <div class="ai-box">
+                                <span class="ai-box-label">Suggested Category</span>
+                                <span class="ai-box-value" id="detail-ai-category">--</span>
+                            </div>
+                            <div class="ai-box">
+                                <span class="ai-box-label">Suggested Priority</span>
+                                <span class="ai-box-value" id="detail-ai-priority">--</span>
+                            </div>
+                        </div>
+
+                        <div class="ai-section">
+                            <h4>Short Summary</h4>
+                            <p id="detail-ai-summary" class="ai-summary-text">Click "Re-Analyze with AI" to generate summary.</p>
+                        </div>
+
+                        <div class="ai-section">
+                            <div class="ai-section-header">
+                                <h4>Suggested Response Draft</h4>
+                                <button class="btn-copy" id="btn-copy-response" title="Copy Response">
+                                    <i class="fa-regular fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <textarea id="detail-ai-response" class="ai-response-box" readonly placeholder="AI suggested response will appear here..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer justify-between">
+                <button class="btn btn-danger" id="btn-detail-delete"><i class="fa-solid fa-trash"></i> Delete Ticket</button>
+                <div class="flex-gap">
+                    <button class="btn btn-secondary" id="btn-detail-edit"><i class="fa-solid fa-pen"></i> Edit Ticket</button>
+                    <button class="btn btn-primary close-modal" data-modal="modal-ticket-detail">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
